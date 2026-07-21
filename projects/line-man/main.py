@@ -1,37 +1,32 @@
 #!/usr/bin/env python3
 
 import pygame
-import math
 
 WINDOW_SIZE = (640, 480)
 
 class Player():
-    pos: pygame.Vector2
-    angle: float # 0 to 360
-    velocity = 5
-
-    def __init__(self, pos: pygame.Vector2, angle = 0):
+    def __init__(self, pos: pygame.Vector2):
         self.pos = pos
-        self.angle = angle
+        self.direction = pygame.Vector2(1, 0)
+        self.linear_v = 5
+        self.angular_v = 0.1
 
     def draw(self, surface: pygame.Surface):
         radius = 10
         line_len = 20
         color = "red"
 
-        delta_y = line_len * math.sin(self.angle)
-        delta_x = line_len * math.cos(self.angle)
         line_start = self.pos
-        line_end = (self.pos.x + delta_x, self.pos.y + delta_y)
+        line_end = self.pos + (self.direction * line_len)
 
         pygame.draw.circle(surface, color, self.pos, radius);
         pygame.draw.line(surface, color, line_start, line_end)
 
-    def move(self):
-        delta_y = self.velocity * math.sin(self.angle)
-        delta_x = self.velocity * math.cos(self.angle)
-        self.pos.x += delta_x
-        self.pos.y += delta_y
+    def move(self, direction_sign: int):
+        self.pos += (self.direction * self.linear_v * direction_sign)
+
+    def rotate(self, rotation_sign: int):
+        self.direction.rotate_rad_ip(self.angular_v * rotation_sign)
 
 
 def main():
@@ -56,11 +51,13 @@ def main():
 
         keys = pygame.key.get_pressed()
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
-            player.angle -= 0.1
+            player.rotate(-1)
         if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
-            player.angle += 0.1
+            player.rotate(1)
         if keys[pygame.K_w] or keys[pygame.K_UP]:
-            player.move()
+            player.move(1)
+        if keys[pygame.K_s] or keys[pygame.K_DOWN]:
+            player.move(-1)
 
         # Draw
         window.fill("black")
